@@ -15,3 +15,13 @@ CONTAINER ID   IMAGE               COMMAND                  CREATED         STAT
 b38d44004039   shopease:hardened   "streamlit run app.p…"   8 minutes ago   Up 8 minutes (healthy)   0.0.0.0:8501->8501/tcp, [::]:8501->8501/tcp   shopease
 app.py
 llm_client.py
+## Run protections (30 Dec)
+
+Hardened build, no cache: 1 min 1 s (base image already downloaded)
+
+| Protection | What I did | What I saw | What it proves |
+|---|---|---|---|
+| Restart | kill 1 inside the container | Up 32 seconds, Restarts: 1 | The app comes back by itself after a crash |
+| Read-only | touch /app/hacked.txt | Read-only file system | An attacker can't change or add files, because the app is read-only |
+| Memory and CPU | docker inspect | Memory=536870912 CPU=1000000000 | A leak can't crash the whole server, because the app has a fixed limit |
+| Logs | docker inspect | max-size:10m max-file:3 | Logs can't fill the disk, because file count and size are capped |
